@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EnvelopeScene, type Stage } from './components/Envelope';
 import { InvitationCard } from './components/InvitationCard';
-import { Backdrop, Countdown, NamesDateVenue, Footer, Gratitude, Guidelines, LangToggle, MusicToggle, SaveTheDate, Schedule, Venue } from './components/Sections';
-import { useLang } from './i18n';
+import { Backdrop, Countdown, Footer, Gratitude, Guidelines, LangToggle, MusicToggle, SaveTheDate, Schedule, Venue } from './components/Sections';
 import { useMusic } from './hooks/useMusic';
 import { computeGeo, readViewport } from './lib/geometry';
 
-/** Unboxing choreography: relaxed, elegant timing */
-const NEXT: Partial<Record<Stage, Stage>> = { opening: 'rising', rising: 'handoff', handoff: 'settle', settle: 'done' };
-const DURATION: Partial<Record<Stage, number>> = { opening: 4000, rising: 1400, handoff: 400, settle: 150 };
+/** Unboxing choreography: majestic slow envelope opening, gentle invitation reveal */
+const NEXT: Partial<Record<Stage, Stage>> = { opening: 'reveal', reveal: 'done' };
+const DURATION: Partial<Record<Stage, number>> = { opening: 3600, reveal: 1400 };
 
 export default function App() {
-  const [stage, setStage] = useState<Stage>('sealed');
-  const [ready, setReady] = useState(false);
+  const isDirectOpen = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('open') === 'true';
+  const [stage, setStage] = useState<Stage>(() => (isDirectOpen ? 'done' : 'sealed'));
+  const [ready, setReady] = useState(() => isDirectOpen);
   const [geo, setGeo] = useState(() => computeGeo(readViewport()));
   const music = useMusic();
-  const { t } = useLang();
   const pageCardRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef(stage);
   stageRef.current = stage;
@@ -47,19 +46,22 @@ export default function App() {
     };
   }, []);
 
-  // Advance through the stages.
+  // Advance through the stages (shortened when reduced motion is preferred).
   useEffect(() => {
     const next = NEXT[stage];
     if (!next) return;
-    const ms = DURATION[stage] ?? 1000;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const ms = reduced ? 180 : (DURATION[stage] ?? 1000);
     const timer = window.setTimeout(() => setStage(next), ms);
     return () => window.clearTimeout(timer);
   }, [stage]);
 
-  // Lock scrolling until the invitation is fully revealed.
+  // Lock scrolling until the invitation is fully revealed & sync mobile status-bar color.
   useEffect(() => {
     document.documentElement.classList.toggle('is-locked', stage !== 'done');
-    if (stage === 'rising') window.scrollTo(0, 0);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', stage === 'sealed' ? '#2D3A2E' : '#ffffff');
+    if (stage === 'reveal') window.scrollTo(0, 0);
     if (stage === 'done') setGeo(computeGeo(readViewport()));
   }, [stage]);
 
@@ -74,36 +76,32 @@ export default function App() {
     }
   }, [music]);
 
-  const pageVisible = stage === 'handoff' || stage === 'settle' || stage === 'done';
+  const pageVisible = stage === 'reveal' || stage === 'done';
 
   return (
     <>
       <Backdrop />
 
       <main className={`page${pageVisible ? ' is-visible' : ''}`} aria-hidden={!pageVisible}>
-          <p className="eyebrow-lux lang-fade">
-            <span className="eyebrow-line" />
-            <span className="eyebrow-text">{t.invited}</span>
-            <span className="eyebrow-line" />
-          </p>
+        <div ref={pageCardRef} className="hero-page-wrapper">
+          <InvitationCard />
+        </div>
 
-          <div ref={pageCardRef} className="page-card" style={{ width: geo.cardW }}>
-            <InvitationCard />
-          </div>
+        <Countdown />
+        <SaveTheDate />
+        <Schedule />
+        <Venue />
+        <Guidelines />
+        <Gratitude />
+        <Footer />
+      </main>
 
-          <Countdown />
-          <SaveTheDate />
-          <Schedule />
-          <Venue />
-          <Guidelines />
-          <Gratitude />
-          <NamesDateVenue />
-          <Footer />
-        </main>
       {stage !== 'done' && <EnvelopeScene stage={stage} geo={geo} ready={ready} onOpen={open} targetRef={pageCardRef} />}
 
-      <MusicToggle status={music.status} visible={stage !== 'sealed'} onToggle={music.toggle} />
-      <LangToggle visible={stage !== 'sealed'} />
+      <div className={`top-controls${stage === 'reveal' || stage === 'done' ? ' is-visible' : ''}`}>
+        <MusicToggle status={music.status} visible={stage === 'reveal' || stage === 'done'} onToggle={music.toggle} />
+        <LangToggle visible={stage === 'reveal' || stage === 'done'} />
+      </div>
     </>
   );
 }

@@ -50,28 +50,6 @@ function loadYouTubeApi(): Promise<YTNamespace> {
   return ytApiPromise;
 }
 
-function isSameOrigin(url: string) {
-  try {
-    return new URL(url, location.href).origin === location.origin;
-  } catch {
-    return false;
-  }
-}
-
-async function hasLocalTrack(url: string) {
-  if (!url) return false;
-  // A remote audio URL (e.g. your own CDN) is trusted; a load error falls back to YouTube.
-  if (/^https?:\/\//i.test(url) && !isSameOrigin(url)) return true;
-  if (!/^https?:$/.test(location.protocol)) return false;
-  try {
-    const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
-    const type = res.headers.get('content-type') ?? '';
-    return res.ok && /audio|mpeg|octet-stream/i.test(type);
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Background-music engine.
  * 1. Uses a local audio file when present (most reliable, instant, no ads).
@@ -95,7 +73,8 @@ class MusicEngine {
   private suspended = false;
 
   constructor() {
-    void this.init();
+    this.initAudio();
+    this.setupGlobalUnlock();
     document.addEventListener('visibilitychange', this.onVisibility);
   }
 
@@ -108,12 +87,54 @@ class MusicEngine {
 
   getSnapshot = () => this.status;
 
-  /** Must be called synchronously inside the user's tap/click. */
+  /**
+   * Global unlock for mobile devices:
+   * Browsers block audio until the first user interaction.
+   * This ensures audio begins as soon as the user touches, taps, or opens the invite.
+   */
+  private setupGlobalUnlock() {
+    let unlocked = false;
+    const unlock = () => {
+      if (unlocked) return;
+      unlocked = true;
+      events.forEach((evt) => window.removeEventListener(evt, unlock, { capture: true }));
+      if (!this.startedOnce) {
+        this.start();
+      }
+    };
+
+    // Auto-unlock on the VERY FIRST touch or pointerdown anywhere without blocking the UI thread
+    const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchstart'];
+    events.forEach((evt) => window.addEventListener(evt, unlock, { capture: true, passive: true }));
+  }
+
+  /** Synchronous start method called inside user gestures (envelope tap, screen touch, button click) */
   start = () => {
-    if (this.want) return;
+    if (this.startedOnce && this.status === 'playing') return;
     this.want = true;
-    this.vol = 0;
-    if (this.audio) this.audio.volume = 0;
+    this.startedOnce = true;
+    if (this.kind === 'file' && this.audio) {
+      const a = this.audio;
+      try {
+        if (a.currentTime < MUSIC.fileStartSeconds - 0.05) {
+          a.currentTime = MUSIC.fileStartSeconds;
+        }
+      } catch {
+        /* noop */
+      }
+      const p = a.play();
+      if (p !== undefined) {
+        p.then(() => {
+          this.setStatus('playing');
+          this.fadeTo(MUSIC.volume, MUSIC.fadeInMs);
+        }).catch((err) => {
+          console.debug('[music] Audio play deferred until user gesture:', err);
+        });
+      } else {
+        this.setStatus('playing');
+      }
+      return;
+    }
     this.play(MUSIC.fadeInMs);
   };
 
@@ -165,46 +186,59 @@ class MusicEngine {
     this.listeners.forEach((l) => l());
   }
 
-  private async init() {
-    if (await hasLocalTrack(MUSIC.fileUrl)) {
-      const a = new Audio();
-      a.src = MUSIC.fileUrl;
-      a.loop = false; // looped manually so every repeat restarts at the vocals
-      a.preload = 'auto';
-      const seekToVocals = () => {
-        try {
-          if (a.currentTime < MUSIC.fileStartSeconds - 0.05) a.currentTime = MUSIC.fileStartSeconds;
-        } catch {
-          /* not seekable yet */
-        }
-      };
-      a.addEventListener('loadedmetadata', seekToVocals);
-      a.addEventListener('ended', () => {
-        a.currentTime = MUSIC.fileStartSeconds;
-        if (this.want) void a.play().catch(() => undefined);
-      });
-      a.setAttribute('playsinline', '');
-      a.volume = 0;
-      a.addEventListener('pause', () => {
-        if (this.want && !this.suspended && !a.ended && a.currentTime < (a.duration || Infinity) - 0.3) {
-          this.want = false;
-          this.setStatus('paused');
-        }
-      });
-      a.addEventListener('error', () => {
-        // the audio file could not be decoded/loaded → stream from YouTube instead
-        if (this.kind !== 'file') return;
-        this.kind = 'none';
-        this.audio = null;
-        void this.initYouTube();
-      });
-      this.audio = a;
-      this.kind = 'file';
+  private initAudio() {
+    const a = new Audio();
+    a.src = MUSIC.fileUrl;
+    a.loop = true;
+    a.preload = 'auto';
+    a.setAttribute('loop', '');
+    a.setAttribute('playsinline', '');
+    a.setAttribute('webkit-playsinline', '');
+    a.volume = MUSIC.volume;
+
+    const seekToVocals = () => {
+      if (this.startedOnce) return;
+      try {
+        if (a.currentTime < MUSIC.fileStartSeconds - 0.05) a.currentTime = MUSIC.fileStartSeconds;
+      } catch {
+        /* not seekable yet */
+      }
+    };
+    a.addEventListener('loadedmetadata', seekToVocals);
+    a.addEventListener('canplay', () => {
       if (this.status === 'loading') this.setStatus('ready');
-      if (this.want) this.play(MUSIC.fadeInMs);
-      return;
-    }
-    await this.initYouTube();
+    });
+    // Fallback in case a browser fires ended despite loop=true
+    a.addEventListener('ended', () => {
+      if (!this.want) return;
+      try {
+        a.currentTime = 0;
+      } catch {
+        /* noop */
+      }
+      void a.play().catch(() => undefined);
+    });
+    a.addEventListener('pause', () => {
+      if (!this.want) {
+        this.setStatus('paused');
+      }
+    });
+    a.addEventListener('error', () => {
+      // If local audio URL fails, fall back to remote URL
+      if (a.src !== MUSIC.remoteUrl) {
+        a.src = MUSIC.remoteUrl;
+        a.load();
+        return;
+      }
+      // If both fail, fall back to YouTube
+      this.kind = 'none';
+      this.audio = null;
+      void this.initYouTube();
+    });
+
+    this.audio = a;
+    this.kind = 'file';
+    this.setStatus('ready');
   }
 
   private async initYouTube() {
@@ -216,17 +250,20 @@ class MusicEngine {
     try {
       const YT = await loadYouTubeApi();
       const host = document.createElement('div');
+      host.id = 'yt-music-host';
       host.setAttribute('aria-hidden', 'true');
       host.style.cssText =
-        'position:fixed;left:-420px;top:-420px;width:200px;height:200px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1;';
+        'position:fixed;width:0px;height:0px;left:-99999px;top:-99999px;opacity:0;pointer-events:none;overflow:hidden;z-index:-99999;visibility:hidden;background:transparent;border:none;';
       const mount = document.createElement('div');
+      mount.id = 'yt-music-mount';
+      mount.style.cssText = 'width:0px;height:0px;opacity:0;visibility:hidden;background:transparent;';
       host.appendChild(mount);
       document.body.appendChild(host);
       this.kind = 'yt';
       const origin = /^https?:$/.test(location.protocol) ? { origin: location.origin } : {};
       this.player = new YT.Player(mount, {
-        width: 200,
-        height: 200,
+        width: 1,
+        height: 1,
         videoId: MUSIC.youtube[0].id,
         playerVars: {
           autoplay: 0,
@@ -234,6 +271,8 @@ class MusicEngine {
           disablekb: 1,
           fs: 0,
           iv_load_policy: 3,
+          loop: 1,
+          playlist: MUSIC.youtube[0].id,
           playsinline: 1,
           rel: 0,
           start: Math.floor(MUSIC.youtube[0].start),

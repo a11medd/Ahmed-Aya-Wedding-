@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { DRESS_COLORS, EVENT, LINKS, MUSIC, whatsappUrl } from '../config';
+import { EVENT, LINKS, MUSIC, whatsappUrl } from '../config';
 import { useCountdown } from '../hooks/useCountdown';
 import type { MusicStatus } from '../hooks/useMusic';
 import { useLang } from '../i18n';
 import { mulberry32 } from '../lib/shapes';
-import { ClockIcon, DiamondMark, FleuronRow, GuidelineGlyph, NoteIcon, PinIcon, StarMark, WhatsAppIcon, InstagramIcon } from './Ornaments';
+import { ClockIcon, DiamondMark, FleuronRow, GuidelineGlyph, NoteIcon, PinIcon, WhatsAppIcon } from './Ornaments';
 import { Reveal } from './Reveal';
-import { WaxSeal, RsvpSeal } from './WaxSeal';
+import { RsvpSeal } from './WaxSeal';
 import { TornDivider } from './TornDivider';
 
 /* ───────────────────────── Backdrop ───────────────────────── */
@@ -88,19 +88,19 @@ export function Countdown() {
 
       <Reveal delay={120}>
         <div className="countdown-stage">
-          <span className="orb orb--a" aria-hidden="true" />
-          <span className="orb orb--b" aria-hidden="true" />
           {done ? (
-            <p className="countdown-done foil-light">{c.done}</p>
+            <p className="countdown-done">{c.done}</p>
           ) : (
-            <div className="countdown-grid" role="timer" aria-live="off">
+            <div className="countdown-editorial" role="timer" aria-live="off">
               {values.map((value, i) => (
-                <div key={i} className="glass-tile">
-                  <StarMark className="tile-star" />
-                  <span key={value} className="tile-num">
-                    {num(String(value).padStart(2, '0'))}
-                  </span>
-                  <span className="tile-label">{c.units[i]}</span>
+                <div key={i} className="countdown-group">
+                  {i > 0 && <span className="countdown-dot" aria-hidden="true">·</span>}
+                  <div className="countdown-col">
+                    <span className="countdown-num">
+                      {num(String(value).padStart(2, '0'))}
+                    </span>
+                    <span className="countdown-label">{c.units[i]}</span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -117,6 +117,46 @@ export function Countdown() {
 
 /* ───────────────────────── Save The Date · Calendar ───────────────────────── */
 
+function downloadWeddingIcs(summary: string, locationName: string) {
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Ahmed & Aya//Wedding Invitation//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    'UID:ahmed-aya-wedding-20270127@invitation',
+    'DTSTAMP:20261218T000000Z',
+    'DTSTART:20270127T180000Z',
+    'DTEND:20270127T220000Z',
+    `SUMMARY:${summary}`,
+    `LOCATION:${locationName} (${LINKS.maps})`,
+    `DESCRIPTION:Wedding celebration at ${locationName}. Map: ${LINKS.maps}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'TRIGGER:-P1D',
+    `DESCRIPTION:${summary} — Tomorrow at 8:00 PM`,
+    'END:VALARM',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'TRIGGER:-PT2H',
+    `DESCRIPTION:${summary} — Doors open in 2 hours`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Ahmed-and-Aya-Wedding.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function SaveTheDate() {
   const { t, num } = useLang();
   const c = t.calendar;
@@ -126,6 +166,10 @@ export function SaveTheDate() {
     const count = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
     return [...Array<null>(first).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)];
   }, [year, monthIndex]);
+
+  const onAddToCalendar = () => {
+    downloadWeddingIcs(`${t.hero.groom} & ${t.hero.bride} — ${t.invite.title}`, t.venue.name);
+  };
 
   return (
     <section className="section lang-fade" aria-label={c.aria}>
@@ -159,6 +203,13 @@ export function SaveTheDate() {
             )}
           </div>
           <p className="calendar-caption">{c.caption}</p>
+          <button type="button" className="calendar-btn" onClick={onAddToCalendar}>
+            <svg className="calendar-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+              <path d="M16 2.5v4M8 2.5v4M3 9.5h18M12 13v4M10 15h4" />
+            </svg>
+            <span>{c.addToCalendar}</span>
+          </button>
         </div>
       </Reveal>
 
@@ -258,16 +309,6 @@ export function Guidelines() {
               </span>
               <h3 className="guideline-title">{item.title}</h3>
               <p className="guideline-text">{item.text}</p>
-              {i === 0 && (
-                <ul className="swatches" aria-label={g.colorsAria}>
-                  {DRESS_COLORS.map((c, ci) => (
-                    <li key={ci} className="swatch">
-                      <span className="swatch-chip" style={{ '--c': c.color, '--s': c.shade } as CSSProperties} />
-                      <span className="swatch-name">{g.colors[ci]}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </article>
           </Reveal>
         ))}
@@ -304,54 +345,112 @@ export function Gratitude() {
   );
 }
 
-/* ───────────────────────── Footer — names, date & venue ───────────────────────── */
+/* ───────────────────────── Footer — unified luxury dark green footer ───────────────────────── */
 
-export function NamesDateVenue() {
-  const { t } = useLang();
-  return (
-    <section className="section footer-info lang-fade">
-      <TornDivider variant={1} />
-      <Reveal>
-        <div className="footer-seal">
-          <WaxSeal glint={false} />
-        </div>
-        <p className="footer-names">
-          <span className="foil-light">{t.hero.groom}</span>
-          <i>{t.hero.amp}</i>
-          <span className="foil-light">{t.hero.bride}</span>
-        </p>
-        <p className="footer-date">{t.footer.date}</p>
-        <p className="footer-venue">
-          <PinIcon className="footer-venue__icon" />
-          {t.venue.name}
-        </p>
-      </Reveal>
-    </section>
-  );
-}
+const DESIGNER_WHATSAPP_NUMBER = '201099561048';
+const DESIGNER_WHATSAPP_MESSAGE = 'مرحبًا أحمد، أود الاستفسار عن إمكانية تصميم دعوة إلكترونية خاصة بالزفاف.';
+const DESIGNER_WHATSAPP_URL = `https://api.whatsapp.com/send?phone=${DESIGNER_WHATSAPP_NUMBER}&text=${encodeURIComponent(DESIGNER_WHATSAPP_MESSAGE)}`;
 
 export function Footer() {
   const { t } = useLang();
+  const [copied, setCopied] = useState(false);
+
+  const onShare = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t.docTitle,
+          text: `${t.hero.groom} & ${t.hero.bride} — ${t.footer.date}`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        /* user cancelled or share unavailable — fall back to clipboard */
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
   return (
-    <section className="section footer lang-fade">
-      <TornDivider variant={2} />
-      <Reveal>
-        <div className="footer-credits-section">
-          <p className="footer-credits">
-            <span>{t.footer.credits}</span>
-            <span className="footer-credits__heart" aria-hidden="true">&#x2665;&#xFE0E;</span>
-          </p>
-          <div className="footer-social">
-            <a href="https://www.instagram.com/a11med.osama?stkn=ZXA5anF3cTI4c3Bl&utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              <InstagramIcon className="footer-social__icon" />
-            </a>
-            <a href="https://wa.me/201099561048" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-              <WhatsAppIcon className="footer-social__icon" />
-            </a>
+    <>
+      {/* Torn Paper Transition to Green Footer */}
+      <div className="relative w-full overflow-hidden leading-none z-10 -mb-[1px]">
+        <svg 
+          className="relative block w-full h-10 md:h-14 text-[#2D3A2E] filter drop-shadow-[0_-3px_5px_rgba(0,0,0,0.04)]" 
+          viewBox="0 0 1200 120" 
+          preserveAspectRatio="none"
+        >
+          <path 
+            d="M0,0 C45,18 90,8 140,22 C195,38 240,15 290,28 C345,42 390,20 445,35 C500,50 545,25 600,32 C655,39 700,18 755,28 C810,38 855,14 910,25 C965,36 1010,18 1065,24 C1120,30 1165,10 1200,18 L1200,120 L0,120 Z" 
+            fill="currentColor"
+          />
+        </svg>
+      </div>
+
+      <footer className="footer-luxury bg-[#2D3A2E] text-white pt-10 pb-8 px-4 text-center relative z-10 lang-fade">
+        <Reveal>
+          <div className="max-w-[420px] mx-auto">
+            {/* Monogram / Couple Names */}
+            <p className="footer-couple-names text-2xl sm:text-3xl font-serif text-white tracking-widest mb-2 font-medium">
+              <span>{t.hero.groom}</span>
+              <i className="mx-2 font-normal italic opacity-90">{t.hero.amp}</i>
+              <span>{t.hero.bride}</span>
+            </p>
+
+            {/* Date & Venue */}
+            <p className="footer-meta text-xs uppercase tracking-[0.2em] text-white/90 mb-5 font-medium">
+              {t.footer.date} · {t.venue.name}
+            </p>
+
+            {/* Share Invitation */}
+            <button type="button" className="footer-share-btn" onClick={onShare}>
+              <svg className="footer-share-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {copied ? (
+                  <path d="M5 13l4 4L19 7" />
+                ) : (
+                  <>
+                    <circle cx="18" cy="5" r="2.5" />
+                    <circle cx="6" cy="12" r="2.5" />
+                    <circle cx="18" cy="19" r="2.5" />
+                    <path d="M8.3 13.3l7.4 4.4M15.7 6.3l-7.4 4.4" />
+                  </>
+                )}
+              </svg>
+              <span>{copied ? t.footer.copied : t.footer.share}</span>
+            </button>
+
+            {/* Delicate Divider Line */}
+            <div className="w-20 h-[1px] bg-white/20 mx-auto mb-6" />
+
+            {/* Credits (CRITICAL - DO NOT CHANGE) */}
+            <p className="footer-credits text-xs text-white/80 mb-5 flex items-center justify-center gap-1">
+              <span>{t.footer.credits}</span>
+              <span className="text-white/90" aria-hidden="true">&#x2665;&#xFE0E;</span>
+            </p>
+
+            {/* Designer Contact CTA (WhatsApp only) */}
+            <div className="footer-inquiry">
+              <a
+                href={DESIGNER_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-whatsapp-btn"
+              >
+                <WhatsAppIcon className="footer-whatsapp-btn__icon" />
+                <span>{t.footer.inquiryCta}</span>
+              </a>
+            </div>
           </div>
-        </div>
-      </Reveal>
-    </section>
+        </Reveal>
+      </footer>
+    </>
   );
 }
 
@@ -382,21 +481,32 @@ export function MusicToggle({ status, visible, onToggle }: { status: MusicStatus
   const shown = useRef(false);
 
   useEffect(() => {
-    if (!playing || shown.current) return;
+    if (!playing) {
+      setToast(false);
+      return;
+    }
+    if (shown.current) return;
     shown.current = true;
     setToast(true);
-    const timer = window.setTimeout(() => setToast(false), 4200);
+    const timer = window.setTimeout(() => setToast(false), 3200);
     return () => window.clearTimeout(timer);
   }, [playing]);
 
   return (
     <div className={`music${visible ? ' is-visible' : ''}`}>
-      <span className={`music-toast${toast ? ' is-shown' : ''}`} role="status" lang="en">
-        <NoteIcon className="music-toast__icon" />
-        <span>
-          {MUSIC.title} <em>— {MUSIC.artist}</em>
+      {toast && (
+        <span
+          className="music-toast is-shown"
+          role="status"
+          lang="en"
+          onClick={() => setToast(false)}
+        >
+          <NoteIcon className="music-toast__icon" />
+          <span>
+            {MUSIC.title} <em>— {MUSIC.artist}</em>
+          </span>
         </span>
-      </span>
+      )}
       <button
         type="button"
         className={`music-btn${playing ? ' is-playing' : ''}`}
