@@ -66,7 +66,7 @@ class MusicEngine {
   private ytIndex = 0;
   private startedOnce = false;
   private vol = 0;
-  private fadeTimer: number | null = null;
+  private fadeRaf: number | null = null;
   private pendingFade: number | null = null;
   private watchdog: number | null = null;
   private want = false;
@@ -74,7 +74,6 @@ class MusicEngine {
 
   constructor() {
     this.initAudio();
-    this.setupGlobalUnlock();
     document.addEventListener('visibilitychange', this.onVisibility);
   }
 
@@ -87,28 +86,7 @@ class MusicEngine {
 
   getSnapshot = () => this.status;
 
-  /**
-   * Global unlock for mobile devices:
-   * Browsers block audio until the first user interaction.
-   * This ensures audio begins as soon as the user touches, taps, or opens the invite.
-   */
-  private setupGlobalUnlock() {
-    let unlocked = false;
-    const unlock = () => {
-      if (unlocked) return;
-      unlocked = true;
-      events.forEach((evt) => window.removeEventListener(evt, unlock, { capture: true }));
-      if (!this.startedOnce) {
-        this.start();
-      }
-    };
-
-    // Auto-unlock on the VERY FIRST touch or pointerdown anywhere without blocking the UI thread
-    const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchstart'];
-    events.forEach((evt) => window.addEventListener(evt, unlock, { capture: true, passive: true }));
-  }
-
-  /** Synchronous start method called inside user gestures (envelope tap, screen touch, button click) */
+  /** Synchronous start method called inside user gestures (envelope tap, button click) */
   start = () => {
     if (this.startedOnce && this.status === 'playing') return;
     this.want = true;
@@ -190,7 +168,7 @@ class MusicEngine {
     const a = new Audio();
     a.src = MUSIC.fileUrl;
     a.loop = true;
-    a.preload = 'auto';
+    a.preload = 'metadata';
     a.setAttribute('loop', '');
     a.setAttribute('playsinline', '');
     a.setAttribute('webkit-playsinline', '');
@@ -404,19 +382,29 @@ class MusicEngine {
   }
 
   private fadeTo(target: number, ms: number, done?: () => void) {
-    if (this.fadeTimer) window.clearInterval(this.fadeTimer);
+    if (this.fadeRaf !== null) {
+      window.cancelAnimationFrame(this.fadeRaf);
+      this.fadeRaf = null;
+    }
+    if (ms <= 0) {
+      this.applyVolume(target);
+      done?.();
+      return;
+    }
     const from = this.vol;
     const t0 = performance.now();
-    this.fadeTimer = window.setInterval(() => {
-      const p = Math.min(1, (performance.now() - t0) / ms);
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms);
       const eased = p * p * (3 - 2 * p);
       this.applyVolume(from + (target - from) * eased);
-      if (p >= 1) {
-        if (this.fadeTimer) window.clearInterval(this.fadeTimer);
-        this.fadeTimer = null;
+      if (p < 1) {
+        this.fadeRaf = window.requestAnimationFrame(step);
+      } else {
+        this.fadeRaf = null;
         done?.();
       }
-    }, 50);
+    };
+    this.fadeRaf = window.requestAnimationFrame(step);
   }
 
   private onVisibility = () => {

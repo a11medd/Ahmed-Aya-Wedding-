@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EVENT, LINKS, MUSIC, whatsappUrl } from '../config';
 import { useCountdown } from '../hooks/useCountdown';
 import type { MusicStatus } from '../hooks/useMusic';
-import { useLang } from '../i18n';
-import { mulberry32 } from '../lib/shapes';
+import { useLang, type Lang } from '../i18n';
 import { ClockIcon, DiamondMark, FleuronRow, GuidelineGlyph, NoteIcon, PinIcon, WhatsAppIcon } from './Ornaments';
 import { Reveal } from './Reveal';
 import { RsvpSeal } from './WaxSeal';
@@ -12,43 +11,7 @@ import { TornDivider } from './TornDivider';
 /* ───────────────────────── Backdrop ───────────────────────── */
 
 export function Backdrop() {
-  const dust = useMemo(() => {
-    const r = mulberry32(2027);
-    return Array.from({ length: 22 }, () => ({
-      left: r() * 100,
-      size: 1.2 + r() * 2.4,
-      dur: 16 + r() * 18,
-      delay: -r() * 34,
-      drift: (r() - 0.5) * 90,
-      o: 0.25 + r() * 0.6,
-    }));
-  }, []);
-
-  return (
-    <div className="backdrop" aria-hidden="true">
-      <div className="backdrop__texture" />
-      <div className="backdrop__spot" />
-      <div className="backdrop__vignette" />
-      <div className="dust">
-        {dust.map((p, i) => (
-          <span
-            key={i}
-            style={
-              {
-                left: `${p.left}%`,
-                width: p.size,
-                height: p.size,
-                animationDuration: `${p.dur}s`,
-                animationDelay: `${p.delay}s`,
-                '--drift': `${p.drift}px`,
-                '--o': p.o,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
-    </div>
-  );
+  return <div className="backdrop" aria-hidden="true" />;
 }
 
 /* ───────────────────────── Shared heading ───────────────────────── */
@@ -107,17 +70,24 @@ export function Countdown() {
           )}
         </div>
       </Reveal>
-
-      <Reveal delay={200}>
-        <FleuronRow center="heart" className="fleuron-row" />
-      </Reveal>
     </section>
   );
 }
 
 /* ───────────────────────── Save The Date · Calendar ───────────────────────── */
 
-function downloadWeddingIcs(summary: string, locationName: string) {
+function formatIcsUtcStamp(date: Date) {
+  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+}
+
+function downloadWeddingIcs(summary: string, locationName: string, lang: Lang) {
+  const isAr = lang === 'ar';
+  const desc = isAr
+    ? `حفل الزفاف في ${locationName}. الموقع على الخريطة: ${LINKS.maps}`
+    : `Wedding celebration at ${locationName}. Map: ${LINKS.maps}`;
+  const alarmDay = isAr ? `${summary} — غداً الساعة ٨:٠٠ مساءً` : `${summary} — Tomorrow at 8:00 PM`;
+  const alarmHours = isAr ? `${summary} — تفتح الأبواب بعد ساعتين` : `${summary} — Doors open in 2 hours`;
+
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -126,21 +96,21 @@ function downloadWeddingIcs(summary: string, locationName: string) {
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     'UID:ahmed-aya-wedding-20270127@invitation',
-    'DTSTAMP:20261218T000000Z',
+    `DTSTAMP:${formatIcsUtcStamp(new Date())}`,
     'DTSTART:20270127T180000Z',
     'DTEND:20270127T220000Z',
     `SUMMARY:${summary}`,
     `LOCATION:${locationName} (${LINKS.maps})`,
-    `DESCRIPTION:Wedding celebration at ${locationName}. Map: ${LINKS.maps}`,
+    `DESCRIPTION:${desc}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     'TRIGGER:-P1D',
-    `DESCRIPTION:${summary} — Tomorrow at 8:00 PM`,
+    `DESCRIPTION:${alarmDay}`,
     'END:VALARM',
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     'TRIGGER:-PT2H',
-    `DESCRIPTION:${summary} — Doors open in 2 hours`,
+    `DESCRIPTION:${alarmHours}`,
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -158,7 +128,7 @@ function downloadWeddingIcs(summary: string, locationName: string) {
 }
 
 export function SaveTheDate() {
-  const { t, num } = useLang();
+  const { t, num, lang } = useLang();
   const c = t.calendar;
   const { year, monthIndex, day } = EVENT.calendar;
   const cells = useMemo(() => {
@@ -168,7 +138,8 @@ export function SaveTheDate() {
   }, [year, monthIndex]);
 
   const onAddToCalendar = () => {
-    downloadWeddingIcs(`${t.hero.groom} & ${t.hero.bride} — ${t.invite.title}`, t.venue.name);
+    const sep = lang === 'ar' ? ' و' : ' & ';
+    downloadWeddingIcs(`${t.hero.groom}${sep}${t.hero.bride} — ${t.invite.title}`, t.venue.name, lang);
   };
 
   return (
@@ -211,10 +182,6 @@ export function SaveTheDate() {
             <span>{c.addToCalendar}</span>
           </button>
         </div>
-      </Reveal>
-
-      <Reveal delay={180}>
-        <FleuronRow center="heart" className="fleuron-row" />
       </Reveal>
     </section>
   );
@@ -457,8 +424,8 @@ export function Footer() {
 /* ───────────────────────── Language toggle ───────────────────────── */
 
 export function LangToggle({ visible = true }: { visible?: boolean }) {
-  if (!visible) return null;
   const { t, lang, toggle } = useLang();
+  if (!visible) return null;
   const target = lang === 'en' ? 'ar' : 'en';
   return (
     <button type="button" className={`lang-btn${visible ? ' is-visible' : ''}`} onClick={toggle} aria-label={t.toggle.aria} lang={target}>
@@ -474,14 +441,13 @@ export function LangToggle({ visible = true }: { visible?: boolean }) {
 /* ───────────────────────── Music toggle ───────────────────────── */
 
 export function MusicToggle({ status, visible, onToggle }: { status: MusicStatus; visible: boolean; onToggle: () => void }) {
-  if (!visible) return null;
   const { t } = useLang();
   const playing = status === 'playing';
   const [toast, setToast] = useState(false);
   const shown = useRef(false);
 
   useEffect(() => {
-    if (!playing) {
+    if (!visible || !playing) {
       setToast(false);
       return;
     }
@@ -490,7 +456,9 @@ export function MusicToggle({ status, visible, onToggle }: { status: MusicStatus
     setToast(true);
     const timer = window.setTimeout(() => setToast(false), 3200);
     return () => window.clearTimeout(timer);
-  }, [playing]);
+  }, [playing, visible]);
+
+  if (!visible) return null;
 
   return (
     <div className={`music${visible ? ' is-visible' : ''}`}>

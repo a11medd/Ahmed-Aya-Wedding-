@@ -41,7 +41,7 @@ const en: Dict = {
     formal: 'You are cordially',
     script: 'invited',
   },
-  cta: 'Click To Open',
+  cta: 'Tap to Open',
   soundHint: 'For the full experience, kindly turn your sound on',
   openAria: 'Open the wedding invitation of Ahmed and Aya',
   hero: { kicker: 'Our Wedding', groom: 'Ahmed', bride: 'Aya', amp: '&', namesAria: 'Ahmed and Aya', date: '27 · 01 · 2027', scrollDown: 'Scroll down to view the invitation' },
@@ -49,13 +49,13 @@ const en: Dict = {
     title: 'Wedding Invitation',
     salutation: 'Dear Family & Friends',
     message:
-      'With full hearts, we would be honored to have you by our side as we celebrate our wedding and begin our life together.',
+      'We would be truly honored to have you by our side as we celebrate our wedding and begin our life together.',
   },
   countdown: {
     aria: 'Countdown to the wedding',
-    kicker: 'The Big Day',
-    title: 'Countdown',
-    subtitle: 'Until We Celebrate Together',
+    kicker: 'Counting Down',
+    title: 'The Celebration',
+    subtitle: 'Until we celebrate together',
     units: ['Days', 'Hours', 'Minutes', 'Seconds'],
     done: 'Today, we celebrate',
   },
@@ -106,11 +106,11 @@ const en: Dict = {
   gratitude: {
     aria: 'With love and gratitude',
     title: 'With Love & Gratitude',
-    text: 'Your presence is the most cherished part of our love story',
+    text: 'Having you there means the world to us',
     rsvp: 'RSVP',
     rsvpNote: 'Confirm your attendance via WhatsApp',
     whatsappMessage:
-      'I confirm my attendance at Ahmed and Aya’s wedding on Wednesday, January 27, 2027.\nWith my warmest congratulations and best wishes for a lifetime of happiness. ❤️',
+      'Hi Ahmed & Aya! Count me in for your wedding on Wednesday, January 27, 2027 — wishing you a lifetime of love and happiness! ❤️',
   },
   footer: {
     date: 'Wednesday · 27 January 2027',
@@ -123,8 +123,8 @@ const en: Dict = {
 };
 
 const ar: Dict = {
-  docTitle: 'أحمد & آية · حفل الزفاف · ٢٧.٠١.٢٠٢٧',
-  toggle: { label: 'E', aria: 'View the invitation in English' },
+  docTitle: 'أحمد وآية · حفل الزفاف · ٢٧.٠١.٢٠٢٧',
+  toggle: { label: 'EN', aria: 'View the invitation in English' },
   invited: 'يسعدنا دعوتكم',
   heroInvite: {
     formal: 'يسعدنا ويشرفنا',
@@ -132,8 +132,8 @@ const ar: Dict = {
   },
   cta: 'اضغط لفتح الدعوة',
   soundHint: 'لتجربة أجمل، يُرجى تشغيل الصوت',
-  openAria: 'افتح دعوة زفاف أحمد & آية',
-  hero: { kicker: 'زفافنا', groom: 'أحمد', bride: 'آية', amp: '&', namesAria: 'أحمد & آية', date: '٢٧ يناير ٢٠٢٧', scrollDown: 'انتقل إلى تفاصيل الدعوة' },
+  openAria: 'افتح دعوة زفاف أحمد وآية',
+  hero: { kicker: 'زفافنا', groom: 'أحمد', bride: 'آية', amp: '&', namesAria: 'أحمد وآية', date: '٢٧ يناير ٢٠٢٧', scrollDown: 'انتقل إلى تفاصيل الدعوة' },
   invite: {
     title: 'دعوة زفاف',
     salutation: 'أهلنا وأصدقاءنا الأعزاء',
@@ -141,7 +141,7 @@ const ar: Dict = {
   },
   countdown: {
     aria: 'العد التنازلي لحفل الزفاف',
-    kicker: 'اليوم الكبير',
+    kicker: 'يوم الفرح',
     title: 'العد التنازلي',
     subtitle: 'حتى نحتفل معًا',
     units: ['أيام', 'ساعات', 'دقائق', 'ثوانٍ'],
@@ -178,12 +178,12 @@ const ar: Dict = {
     subtitle: 'تفاصيل بسيطة ليستمتع الجميع بالسهرة',
     items: [
       {
-        title: 'قواعد اللباس',
+        title: 'إطلالة الحفل',
         text: 'يسعدنا حضوركم بكامل أناقتكم وبالألوان التي تحبونها، فوجودكم معنا أهم عندنا من أي تفصيلة.',
       },
       {
         title: 'دعوة شخصية',
-        text: 'هذه الدعوة خاصة بصاحبها.',
+        text: 'الدعوة شخصية، ويسعدنا تشريفكم أنتم فقط.',
       },
       {
         title: 'للكبار فقط',
@@ -194,11 +194,11 @@ const ar: Dict = {
   gratitude: {
     aria: 'مع خالص الحب والامتنان',
     title: 'مع خالص الحب والامتنان',
-    text: 'حضوركم هو أغلى ما في قصة حبنا',
+    text: 'وجودكم معنا هو أجمل ما يكتمل به فرحنا',
     rsvp: 'تأكيد الحضور',
     rsvpNote: 'أكّدوا حضوركم عبر واتساب',
     whatsappMessage:
-      'أؤكد حضوري لحفل زفاف أحمد وآية يوم الأربعاء ٢٧ يناير ٢٠٢٧.\nمع خالص التهاني والتمنيات بالسعادة. ❤️',
+    'أهلاً أحمد وآية يسعدني تأكيد حضوري لحفل زفافكم يوم الأربعاء ٢٧ يناير ٢٠٢٧.\nمع خالص التهاني و التمنيات بالسعادة ❤️',
   },
   footer: {
     date: 'الأربعاء · ٢٧ يناير ٢٠٢٧',

@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import type { Geo } from '../lib/geometry';
 import { useLang } from '../i18n';
 import { Flourish } from './Ornaments';
@@ -14,12 +14,10 @@ interface SceneProps {
   geo: Geo;
   ready: boolean;
   onOpen: () => void;
-  targetRef?: RefObject<HTMLDivElement | null>;
 }
 
 export function EnvelopeScene({ stage, geo, ready, onOpen }: SceneProps) {
   const { t, lang } = useLang();
-  const envRef = useRef<HTMLDivElement>(null);
   const { W, H, seal, sealTop, ctaTop, drop } = geo;
 
   const vars = {
@@ -44,7 +42,6 @@ export function EnvelopeScene({ stage, geo, ready, onOpen }: SceneProps) {
       <div className="env-float">
         <div className="env-shift">
           <div
-            ref={envRef}
             className="envelope"
             role="button"
             tabIndex={stage === 'sealed' ? 0 : -1}
