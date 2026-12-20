@@ -213,42 +213,30 @@ export function FleuronRow({ center = 'heart', className = '' }: SvgProps & { ce
 
 /* ───────────── Guideline icons ───────────── */
 
-export function GuidelineGlyph({ name, className = '' }: SvgProps & { name: 'gown' | 'no-white' | 'invitation' | 'adults' }) {
+export function GuidelineGlyph({ name, className = '' }: SvgProps & { name: 'rings' | 'sparkles' | 'music' }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.25, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...common}>
-      {name === 'gown' && (
+      {name === 'rings' && (
         <>
-          <path d="M9.4 2.8c.3 1.7 1.3 2.6 2.6 2.6s2.3-.9 2.6-2.6" />
-          <path d="M9.4 2.8 8.6 7.4l1.2 1.9L6 20.6c2 .9 4 1.3 6 1.3s4-.4 6-1.3L14.2 9.3l1.2-1.9-.8-4.6" />
-          <path d="M9.8 9.3h4.4" />
+          <circle cx="9.2" cy="13.5" r="5.2" />
+          <circle cx="14.8" cy="13.5" r="5.2" />
+          <path d="M12 4.2 13.4 6.2 12 7.8 10.6 6.2Z" />
         </>
       )}
-      {name === 'no-white' && (
+      {name === 'sparkles' && (
         <>
-          <circle cx="12" cy="12" r="9.2" />
-          <path d="M10.2 6.6c.2 1 .8 1.5 1.8 1.5s1.6-.5 1.8-1.5M10.2 6.6l-.5 2.6.7 1-2.1 6.4c1.2.5 2.5.8 3.7.8s2.5-.3 3.7-.8l-2.1-6.4.7-1-.5-2.6" />
-          <path d="M5.5 18.5 18.5 5.5" />
+          <path d="M12 3.2C12.5 7.4 14.6 9.5 18.8 10 14.6 10.5 12.5 12.6 12 16.8 11.5 12.6 9.4 10.5 5.2 10 9.4 9.5 11.5 7.4 12 3.2Z" />
+          <path d="M18.2 15.2C18.4 17 19.3 17.9 21.1 18.1 19.3 18.3 18.4 19.2 18.2 21 18 19.2 17.1 18.3 15.3 18.1 17.1 17.9 18 17 18.2 15.2Z" />
+          <path d="M5.6 15.8C5.8 17 6.4 17.6 7.6 17.8 6.4 18 5.8 18.6 5.6 19.8 5.4 18.6 4.8 18 3.6 17.8 4.8 17.6 5.4 17 5.6 15.8Z" />
         </>
       )}
-      {name === 'invitation' && (
+      {name === 'music' && (
         <>
-          <rect x="2.8" y="5.8" width="18.4" height="13.2" rx="1.4" />
-          <path d="m3.4 6.7 8.6 6.5 8.6-6.5" />
-          <path d="M12 17.2s-2.3-1.4-2.3-3 1.6-1.9 2.3-.9c.7-1 2.3-.6 2.3.9s-2.3 3-2.3 3Z" fill="currentColor" stroke="none" />
-        </>
-      )}
-      {name === 'adults' && (
-        <>
-          <g transform="rotate(-14 8 12)">
-            <path d="M5.8 3h4.4l-.4 5.4a1.8 1.8 0 0 1-3.6 0Z" />
-            <path d="M8 10.2V19M5.8 19h4.4" />
-          </g>
-          <g transform="rotate(14 16 12)">
-            <path d="M13.8 3h4.4l-.4 5.4a1.8 1.8 0 0 1-3.6 0Z" />
-            <path d="M16 10.2V19M13.8 19h4.4" />
-          </g>
-          <path d="M12 1.2v1.6M10.3 2.1l.8 1M13.7 2.1l-.8 1" />
+          <path d="M9.5 17.8V6.4l9-2v11.4" />
+          <path d="M9.5 10.2l9-2" />
+          <circle cx="7.2" cy="17.8" r="2.3" />
+          <circle cx="16.2" cy="15.8" r="2.3" />
         </>
       )}
     </svg>

@@ -75,7 +75,7 @@ const en: Dict = {
         time: '7:00',
         meridiem: 'PM',
         title: 'Zaffa Gathering',
-        note: 'Gathering in front of Al-Mawqif Al-Sharqi before heading to the hall',
+        note: 'In front of Al-Mawqif Al-Sharqi before heading to the hall',
       },
       {
         time: '8:00',
@@ -95,22 +95,22 @@ const en: Dict = {
     button: 'Venue Location',
   },
   guidelines: {
-    aria: 'Event guidelines',
-    kicker: 'Good to Know',
-    title: 'Event Guidelines',
-    subtitle: 'A few small details to help everyone enjoy the evening',
+    aria: 'Moments together',
+    kicker: 'What Awaits',
+    title: 'Moments Together',
+    subtitle: 'An evening filled with love, joy, and celebration',
     items: [
       {
-        title: 'Dress Code',
-        text: 'Come dressed in your finest, in whatever colors make you happy. Having you with us matters far more than what you wear.',
+        title: 'The Beginning',
+        text: 'A new chapter begins with a great love.',
       },
       {
-        title: 'Personal Invitation',
-        text: 'This invitation is personal to the recipient.',
+        title: 'A Night to Remember',
+        text: 'We can’t wait to make unforgettable memories together.',
       },
       {
-        title: 'Adults Only',
-        text: 'As much as we love your little ones, our celebration is an adults-only evening.',
+        title: 'Come Ready',
+        text: 'for music, joy, and dancing all night',
       },
     ],
   },
@@ -151,7 +151,7 @@ const ar: Dict = {
   },
   countdown: {
     aria: 'العد التنازلي لحفل الزفاف',
-    kicker: 'يوم الفرح',
+    kicker: 'لحظات قليلة',
     title: 'العد التنازلي',
     subtitle: 'حتى نحتفل معًا',
     units: ['أيام', 'ساعات', 'دقائق', 'ثوانٍ'],
@@ -175,7 +175,7 @@ const ar: Dict = {
         time: '٧:٠٠',
         meridiem: 'مساءً',
         title: 'تجمع الزفة',
-        note: 'التجمع أمام الموقف الشرقي للانطلاق معًا إلى القاعة',
+        note: 'أمام الموقف الشرقي قبل التوجه إلى القاعة',
       },
       {
         time: '٨:٠٠',
@@ -195,22 +195,22 @@ const ar: Dict = {
     button: 'موقع القاعة',
   },
   guidelines: {
-    aria: 'إرشادات الحفل',
-    kicker: 'معلومات تهمّك',
-    title: 'إرشادات الحفل',
-    subtitle: 'تفاصيل بسيطة ليستمتع الجميع بالسهرة',
+    aria: 'لحظات تجمعنا',
+    kicker: 'في انتظاركم',
+    title: 'لحظات تجمعنا',
+    subtitle: 'ليلة مليئة بالحب والفرحة والذكريات الجميلة',
     items: [
       {
-        title: 'إطلالة الحفل',
-        text: 'يسعدنا حضوركم بكامل أناقتكم وبالألوان التي تحبونها، فوجودكم معنا أهم عندنا من أي تفصيلة.',
+        title: 'البداية',
+        text: 'فصل جديد يبدأ بحب كبير.',
       },
       {
-        title: 'دعوة شخصية',
-        text: 'الدعوة شخصية، ويسعدنا تشريفكم أنتم فقط.',
+        title: 'ليلة لا تُنسى',
+        text: 'لا نطيق الانتظار لنصنع معًا ذكريات لا تُنسى.',
       },
       {
-        title: 'للكبار فقط',
-        text: 'مع كامل محبتنا لأطفالكم، نرجو تفهّمكم أن الحفل مخصّص للكبار فقط.',
+        title: 'استعدّوا',
+        text: 'للموسيقى والفرحة والرقص طوال الليل',
       },
     ],
   },

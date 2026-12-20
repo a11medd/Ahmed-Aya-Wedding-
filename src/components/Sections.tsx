@@ -255,9 +255,9 @@ export function Venue() {
   );
 }
 
-/* ───────────────────────── Good to Know ───────────────────────── */
+/* ───────────────────────── Moments Together ───────────────────────── */
 
-const GUIDELINE_ICONS = ['gown', 'invitation', 'adults'] as const;
+const MOMENT_ICONS = ['rings', 'sparkles', 'music'] as const;
 
 export function Guidelines() {
   const { t } = useLang();
@@ -272,7 +272,7 @@ export function Guidelines() {
           <Reveal key={i} delay={90 + i * 70}>
             <article className="glass-panel guideline">
               <span className="guideline-medallion" aria-hidden="true">
-                <GuidelineGlyph name={GUIDELINE_ICONS[i] ?? 'invitation'} className="guideline-icon" />
+                <GuidelineGlyph name={MOMENT_ICONS[i] ?? 'sparkles'} className="guideline-icon" />
               </span>
               <h3 className="guideline-title">{item.title}</h3>
               <p className="guideline-text">{item.text}</p>
