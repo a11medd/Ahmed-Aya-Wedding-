@@ -76,58 +76,29 @@ export function Countdown() {
 
 /* ───────────────────────── Save The Date · Calendar ───────────────────────── */
 
-function formatIcsUtcStamp(date: Date) {
-  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+function isAppleDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-function openNativeCalendar(summary: string, locationName: string, lang: Lang) {
+function getCalendarLink(summary: string, locationName: string, lang: Lang) {
+  // iPhone / iPad: link directly to a hosted .ics file served as `text/calendar`
+  // (without `download` or `target="_blank"`), which iOS Safari & WebViews natively
+  // open in Apple Calendar with both built-in reminders.
+  if (isAppleDevice()) {
+    return {
+      href: `${import.meta.env.BASE_URL}ahmed-aya-wedding-${lang}.ics`,
+      external: false,
+    };
+  }
+
+  // Android (opens the native Google Calendar app via App Links) & Desktop:
   const isAr = lang === 'ar';
   const desc = isAr
     ? `حفل زفاف أحمد وآية في ${locationName}.\nتجمع الزفة ٧:٠٠ مساءً أمام الموقف الشرقي · فتح الأبواب ٨:٠٠ مساءً.\nالموقع على الخريطة: ${LINKS.maps}`
     : `Ahmed & Aya's wedding celebration at ${locationName}.\nZaffa gathering at 7:00 PM in front of Al-Mawqif Al-Sharqi · Doors open at 8:00 PM.\nMap: ${LINKS.maps}`;
-  const alarmDay = isAr ? `${summary} — غداً الساعة ٨:٠٠ مساءً` : `${summary} — Tomorrow at 8:00 PM`;
-  const alarmHours = isAr ? `${summary} — تفتح الأبواب بعد ساعتين` : `${summary} — Doors open in 2 hours`;
 
-  const ua = navigator.userAgent || '';
-  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isInAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger/i.test(ua);
-
-  // iPhone / iPad Safari: open .ics directly via data URI (no `download` attribute)
-  // so Apple Calendar launches natively with both reminders pre-configured.
-  if (isIOS && !isInAppBrowser) {
-    const ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Ahmed & Aya//Wedding Invitation//EN',
-      'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
-      'BEGIN:VEVENT',
-      'UID:ahmed-aya-wedding-20270127@invitation',
-      `DTSTAMP:${formatIcsUtcStamp(new Date())}`,
-      'DTSTART:20270127T180000Z',
-      'DTEND:20270127T220000Z',
-      `SUMMARY:${summary}`,
-      `LOCATION:${locationName} (${LINKS.maps})`,
-      `DESCRIPTION:${desc.replace(/\n/g, '\\n')}`,
-      'BEGIN:VALARM',
-      'ACTION:DISPLAY',
-      'TRIGGER:-P1D',
-      `DESCRIPTION:${alarmDay}`,
-      'END:VALARM',
-      'BEGIN:VALARM',
-      'ACTION:DISPLAY',
-      'TRIGGER:-PT2H',
-      `DESCRIPTION:${alarmHours}`,
-      'END:VALARM',
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\r\n');
-
-    window.location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
-    return;
-  }
-
-  // Android (launches native Google Calendar app via App Links), in-app browsers, and desktop:
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: summary,
@@ -136,11 +107,10 @@ function openNativeCalendar(summary: string, locationName: string, lang: Lang) {
     location: `${locationName} (${LINKS.maps})`,
     ctz: 'Africa/Cairo',
   });
-  const googleCalUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
-  const win = window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
-  if (!win) {
-    window.location.href = googleCalUrl;
-  }
+  return {
+    href: `https://calendar.google.com/calendar/render?${params.toString()}`,
+    external: true,
+  };
 }
 
 export function SaveTheDate() {
@@ -153,10 +123,10 @@ export function SaveTheDate() {
     return [...Array<null>(first).fill(null), ...Array.from({ length: count }, (_, i) => i + 1)];
   }, [year, monthIndex]);
 
-  const onAddToCalendar = () => {
+  const calendarLink = useMemo(() => {
     const sep = lang === 'ar' ? ' و' : ' & ';
-    openNativeCalendar(`${t.hero.groom}${sep}${t.hero.bride} — ${t.invite.title}`, t.venue.name, lang);
-  };
+    return getCalendarLink(`${t.hero.groom}${sep}${t.hero.bride} — ${t.invite.title}`, t.venue.name, lang);
+  }, [lang, t.hero.groom, t.hero.bride, t.invite.title, t.venue.name]);
 
   return (
     <section className="section lang-fade" aria-label={c.aria}>
@@ -190,13 +160,17 @@ export function SaveTheDate() {
             )}
           </div>
           <p className="calendar-caption">{c.caption}</p>
-          <button type="button" className="calendar-btn" onClick={onAddToCalendar}>
+          <a
+            className="calendar-btn"
+            href={calendarLink.href}
+            {...(calendarLink.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
             <svg className="calendar-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
               <path d="M16 2.5v4M8 2.5v4M3 9.5h18M12 13v4M10 15h4" />
             </svg>
             <span>{c.addToCalendar}</span>
-          </button>
+          </a>
         </div>
       </Reveal>
     </section>
