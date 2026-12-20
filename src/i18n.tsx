@@ -110,7 +110,7 @@ const en: Dict = {
       },
       {
         title: 'Come Ready',
-        text: 'for music, joy, and dancing all night',
+        text: 'For music, joy, and dancing all night.',
       },
     ],
   },
@@ -210,7 +210,7 @@ const ar: Dict = {
       },
       {
         title: 'استعدّوا',
-        text: 'للموسيقى والفرحة والرقص طوال الليل',
+        text: 'للموسيقى والفرحة والرقص طوال الليل.',
       },
     ],
   },

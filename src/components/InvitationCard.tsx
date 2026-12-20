@@ -45,6 +45,7 @@ export function InvitationCard() {
             </span>
             <span className="hero-name">{t.hero.bride}</span>
           </h1>
+          <p className="hero-date">{t.hero.date}</p>
         </div>
 
         <ScrollDownCue hidden={scrolled} onClick={scrollToDetails} ariaLabel={t.hero.scrollDown} />

@@ -80,51 +80,67 @@ function formatIcsUtcStamp(date: Date) {
   return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
-function downloadWeddingIcs(summary: string, locationName: string, lang: Lang) {
+function openNativeCalendar(summary: string, locationName: string, lang: Lang) {
   const isAr = lang === 'ar';
   const desc = isAr
-    ? `حفل الزفاف في ${locationName}. الموقع على الخريطة: ${LINKS.maps}`
-    : `Wedding celebration at ${locationName}. Map: ${LINKS.maps}`;
+    ? `حفل زفاف أحمد وآية في ${locationName}.\nتجمع الزفة ٧:٠٠ مساءً أمام الموقف الشرقي · فتح الأبواب ٨:٠٠ مساءً.\nالموقع على الخريطة: ${LINKS.maps}`
+    : `Ahmed & Aya's wedding celebration at ${locationName}.\nZaffa gathering at 7:00 PM in front of Al-Mawqif Al-Sharqi · Doors open at 8:00 PM.\nMap: ${LINKS.maps}`;
   const alarmDay = isAr ? `${summary} — غداً الساعة ٨:٠٠ مساءً` : `${summary} — Tomorrow at 8:00 PM`;
   const alarmHours = isAr ? `${summary} — تفتح الأبواب بعد ساعتين` : `${summary} — Doors open in 2 hours`;
 
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Ahmed & Aya//Wedding Invitation//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    'UID:ahmed-aya-wedding-20270127@invitation',
-    `DTSTAMP:${formatIcsUtcStamp(new Date())}`,
-    'DTSTART:20270127T180000Z',
-    'DTEND:20270127T220000Z',
-    `SUMMARY:${summary}`,
-    `LOCATION:${locationName} (${LINKS.maps})`,
-    `DESCRIPTION:${desc}`,
-    'BEGIN:VALARM',
-    'ACTION:DISPLAY',
-    'TRIGGER:-P1D',
-    `DESCRIPTION:${alarmDay}`,
-    'END:VALARM',
-    'BEGIN:VALARM',
-    'ACTION:DISPLAY',
-    'TRIGGER:-PT2H',
-    `DESCRIPTION:${alarmHours}`,
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n');
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isInAppBrowser = /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger/i.test(ua);
 
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'Ahmed-and-Aya-Wedding.ics';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // iPhone / iPad Safari: open .ics directly via data URI (no `download` attribute)
+  // so Apple Calendar launches natively with both reminders pre-configured.
+  if (isIOS && !isInAppBrowser) {
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Ahmed & Aya//Wedding Invitation//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:ahmed-aya-wedding-20270127@invitation',
+      `DTSTAMP:${formatIcsUtcStamp(new Date())}`,
+      'DTSTART:20270127T180000Z',
+      'DTEND:20270127T220000Z',
+      `SUMMARY:${summary}`,
+      `LOCATION:${locationName} (${LINKS.maps})`,
+      `DESCRIPTION:${desc.replace(/\n/g, '\\n')}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'TRIGGER:-P1D',
+      `DESCRIPTION:${alarmDay}`,
+      'END:VALARM',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'TRIGGER:-PT2H',
+      `DESCRIPTION:${alarmHours}`,
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+
+    window.location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
+    return;
+  }
+
+  // Android (launches native Google Calendar app via App Links), in-app browsers, and desktop:
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: summary,
+    dates: '20270127T180000Z/20270127T220000Z',
+    details: desc,
+    location: `${locationName} (${LINKS.maps})`,
+    ctz: 'Africa/Cairo',
+  });
+  const googleCalUrl = `https://calendar.google.com/calendar/render?${params.toString()}`;
+  const win = window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
+  if (!win) {
+    window.location.href = googleCalUrl;
+  }
 }
 
 export function SaveTheDate() {
@@ -139,7 +155,7 @@ export function SaveTheDate() {
 
   const onAddToCalendar = () => {
     const sep = lang === 'ar' ? ' و' : ' & ';
-    downloadWeddingIcs(`${t.hero.groom}${sep}${t.hero.bride} — ${t.invite.title}`, t.venue.name, lang);
+    openNativeCalendar(`${t.hero.groom}${sep}${t.hero.bride} — ${t.invite.title}`, t.venue.name, lang);
   };
 
   return (
