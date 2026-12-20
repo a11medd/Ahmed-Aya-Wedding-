@@ -347,19 +347,8 @@ export function Footer() {
 
   return (
     <>
-      {/* Torn Paper Transition to Green Footer */}
-      <div className="relative w-full overflow-hidden leading-none z-10 -mb-[1px]">
-        <svg 
-          className="relative block w-full h-10 md:h-14 text-[#2D3A2E] filter drop-shadow-[0_-3px_5px_rgba(0,0,0,0.04)]" 
-          viewBox="0 0 1200 120" 
-          preserveAspectRatio="none"
-        >
-          <path 
-            d="M0,0 C45,18 90,8 140,22 C195,38 240,15 290,28 C345,42 390,20 445,35 C500,50 545,25 600,32 C655,39 700,18 755,28 C810,38 855,14 910,25 C965,36 1010,18 1065,24 C1120,30 1165,10 1200,18 L1200,120 L0,120 Z" 
-            fill="currentColor"
-          />
-        </svg>
-      </div>
+      {/* Realistic Hand-Torn Paper Transition to Green Footer */}
+      <TornDivider variant={4} tone="dark" className="torn-divider--footer" />
 
       <footer className="footer-luxury bg-[#2D3A2E] text-white pt-10 pb-8 px-4 text-center relative z-10 lang-fade">
         <Reveal>

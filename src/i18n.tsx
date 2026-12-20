@@ -13,7 +13,6 @@ export interface Dict {
   invited: string;
   heroInvite: { formal: string; script: string };
   cta: string;
-  soundHint: string;
   openAria: string;
   hero: { kicker: string; groom: string; bride: string; amp: string; namesAria: string; date: string; scrollDown: string };
   invite: { title: string; salutation: string; message: string };
@@ -42,7 +41,6 @@ const en: Dict = {
     script: 'invited',
   },
   cta: 'Tap to Open',
-  soundHint: 'For the full experience, kindly turn your sound on',
   openAria: 'Open the wedding invitation of Ahmed and Aya',
   hero: { kicker: 'Our Wedding', groom: 'Ahmed', bride: 'Aya', amp: '&', namesAria: 'Ahmed and Aya', date: '27 · 01 · 2027', scrollDown: 'Scroll down to view the invitation' },
   invite: {
@@ -53,8 +51,8 @@ const en: Dict = {
   },
   countdown: {
     aria: 'Countdown to the wedding',
-    kicker: 'Counting Down',
-    title: 'The Celebration',
+    kicker: 'Moments Away',
+    title: 'The Countdown',
     subtitle: 'Until we celebrate together',
     units: ['Days', 'Hours', 'Minutes', 'Seconds'],
     done: 'Today, we celebrate',
@@ -72,7 +70,20 @@ const en: Dict = {
     aria: 'Schedule',
     kicker: 'Schedule',
     title: 'The Celebration',
-    items: [{ time: '8:00', meridiem: 'PM', title: 'Doors Open & Guest Arrival', note: 'Celebrating until the evening draws to a close' }],
+    items: [
+      {
+        time: '7:00',
+        meridiem: 'PM',
+        title: 'Zaffa Gathering',
+        note: 'Gathering in front of Al-Mawqif Al-Sharqi before heading to the hall',
+      },
+      {
+        time: '8:00',
+        meridiem: 'PM',
+        title: 'Doors Open & Guest Arrival',
+        note: 'Celebrating until the evening draws to a close',
+      },
+    ],
   },
   venue: {
     aria: 'Venue',
@@ -131,7 +142,6 @@ const ar: Dict = {
     script: 'دعوتكم',
   },
   cta: 'اضغط لفتح الدعوة',
-  soundHint: 'لتجربة أجمل، يُرجى تشغيل الصوت',
   openAria: 'افتح دعوة زفاف أحمد وآية',
   hero: { kicker: 'زفافنا', groom: 'أحمد', bride: 'آية', amp: '&', namesAria: 'أحمد وآية', date: '٢٧ يناير ٢٠٢٧', scrollDown: 'انتقل إلى تفاصيل الدعوة' },
   invite: {
@@ -160,7 +170,20 @@ const ar: Dict = {
     aria: 'البرنامج',
     kicker: 'البرنامج',
     title: 'الاحتفال',
-    items: [{ time: '٨:٠٠', meridiem: 'مساءً', title: 'فتح الأبواب واستقبال الضيوف', note: 'نحتفل معًا حتى ختام السهرة' }],
+    items: [
+      {
+        time: '٧:٠٠',
+        meridiem: 'مساءً',
+        title: 'تجمع الزفة',
+        note: 'التجمع أمام الموقف الشرقي للانطلاق معًا إلى القاعة',
+      },
+      {
+        time: '٨:٠٠',
+        meridiem: 'مساءً',
+        title: 'فتح الأبواب واستقبال الضيوف',
+        note: 'نحتفل معًا حتى ختام السهرة',
+      },
+    ],
   },
   venue: {
     aria: 'القاعة',

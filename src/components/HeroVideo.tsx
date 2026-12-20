@@ -11,7 +11,7 @@ export function HeroVideo({ preview = false }: { preview?: boolean }) {
   if (HERO_VIDEO.url && !preview) return <CustomFilm url={HERO_VIDEO.url} />;
   return (
     <div className="hero-cine" aria-hidden="true">
-      <img className="hero-media hero-cine__img" src={portrait} alt="" draggable={false} />
+      <img className="hero-media hero-cine__img" src={portrait} alt="" fetchPriority="high" decoding="async" draggable={false} />
     </div>
   );
 }

@@ -65,6 +65,11 @@ export default function App() {
   }, [stage]);
 
   const open = useCallback(() => {
+    if (stageRef.current === 'opening') {
+      // Second tap while opening lets repeat visitors skip straight to the invitation
+      setStage('reveal');
+      return;
+    }
     if (stageRef.current !== 'sealed') return;
     music.start(); // inside the user gesture → allowed to play with sound
     setStage('opening');
