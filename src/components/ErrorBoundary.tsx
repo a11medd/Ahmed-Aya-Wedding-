@@ -39,7 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div style={{ maxWidth: 420 }}>
           <h1 style={{ fontSize: 32, marginBottom: 12 }}>Ahmed &amp; Aya</h1>
           <p style={{ fontSize: 18, marginBottom: 20 }}>
-            Wednesday, January 27, 2027 · 8:00 PM · Luasil Hall
+            Wednesday, January 27, 2027 · 7:00 PM · Luasil Hall
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
             <a

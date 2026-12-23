@@ -6,16 +6,16 @@ METHOD:PUBLISH
 BEGIN:VEVENT
 UID:ahmed-aya-wedding-20270127@ahmed-aya-wedding-sepia.vercel.app
 DTSTAMP:20261220T000000Z
-DTSTART:20270127T180000Z
-DTEND:20270127T220000Z
+DTSTART:20270127T170000Z
+DTEND:20270127T210000Z
 SUMMARY:حفل زفاف أحمد وآية
 LOCATION:قاعة لوسيل (https://maps.app.goo.gl/oF9YF97TVqsm5eyd6)
-DESCRIPTION:حفل زفاف أحمد وآية في قاعة لوسيل.\nتجمع الزفة ٧:٠٠ مساءً أمام الموقف الشرقي · فتح الأبواب ٨:٠٠ مساءً.\nالموقع على الخريطة: https://maps.app.goo.gl/oF9YF97TVqsm5eyd6
+DESCRIPTION:حفل زفاف أحمد وآية في قاعة لوسيل.\nتجمع الزفة ٦:٠٠ مساءً أمام الموقف الشرقي · فتح الأبواب ٧:٠٠ مساءً.\nالموقع على الخريطة: https://maps.app.goo.gl/oF9YF97TVqsm5eyd6
 URL:https://ahmed-aya-wedding-sepia.vercel.app/
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-P1D
-DESCRIPTION:حفل زفاف أحمد وآية — غداً الساعة ٨:٠٠ مساءً
+DESCRIPTION:حفل زفاف أحمد وآية — غداً الساعة ٧:٠٠ مساءً
 END:VALARM
 BEGIN:VALARM
 ACTION:DISPLAY

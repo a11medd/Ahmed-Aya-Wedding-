@@ -3,8 +3,8 @@
  */
 
 export const EVENT = {
-  /** Countdown target — doors open at 8:00 PM, Cairo time (UTC+2). */
-  dateISO: '2027-01-27T20:00:00+02:00',
+  /** Countdown target — doors open at 7:00 PM, Cairo time (UTC+2). */
+  dateISO: '2027-01-27T19:00:00+02:00',
   /** Used to draw the "Save The Date" calendar */
   calendar: { year: 2027, monthIndex: 0, day: 27 },
 } as const;

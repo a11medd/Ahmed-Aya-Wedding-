@@ -2,9 +2,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 export type Lang = 'en' | 'ar';
 
+interface DressCodeGroup {
+  text: string;
+  swatches: Array<{ color: string; label: string }>;
+}
+
 interface Item {
   title: string;
-  text: string;
+  text?: string;
+  dressCode?: DressCodeGroup[];
 }
 
 export interface Dict {
@@ -72,13 +78,13 @@ const en: Dict = {
     title: 'The Celebration',
     items: [
       {
-        time: '7:00',
+        time: '6:00',
         meridiem: 'PM',
         title: 'Zaffa Gathering',
         note: 'In front of Al-Mawqif Al-Sharqi before heading to the hall',
       },
       {
-        time: '8:00',
+        time: '7:00',
         meridiem: 'PM',
         title: 'Doors Open & Guest Arrival',
         note: 'Celebrating until the evening draws to a close',
@@ -91,7 +97,7 @@ const en: Dict = {
     title: 'The Venue',
     name: 'Luasil Hall',
     date: 'Wednesday · 27 January 2027',
-    time: '8:00 PM',
+    time: '7:00 PM',
     button: 'Venue Location',
   },
   guidelines: {
@@ -105,8 +111,23 @@ const en: Dict = {
         text: 'A new chapter begins with a great love.',
       },
       {
-        title: 'A Night to Remember',
-        text: 'We can’t wait to make unforgettable memories together.',
+        title: 'Dress Code',
+        dressCode: [
+          {
+            text: 'Ladies’ Dresses',
+            swatches: [
+              { color: '#4A5D30', label: 'Olive' },
+              { color: '#6D1A2B', label: 'Burgundy' },
+            ],
+          },
+          {
+            text: 'Gentlemen’s Suits',
+            swatches: [
+              { color: '#1B1B1B', label: 'Black' },
+              { color: '#7D8287', label: 'Grey' },
+            ],
+          },
+        ],
       },
       {
         title: 'Come Ready',
@@ -172,13 +193,13 @@ const ar: Dict = {
     title: 'الاحتفال',
     items: [
       {
-        time: '٧:٠٠',
+        time: '٦:٠٠',
         meridiem: 'مساءً',
         title: 'تجمع الزفة',
         note: 'أمام الموقف الشرقي قبل التوجه إلى القاعة',
       },
       {
-        time: '٨:٠٠',
+        time: '٧:٠٠',
         meridiem: 'مساءً',
         title: 'فتح الأبواب واستقبال الضيوف',
         note: 'نحتفل معًا حتى ختام السهرة',
@@ -191,7 +212,7 @@ const ar: Dict = {
     title: 'القاعة',
     name: 'قاعة لوسيل',
     date: 'الأربعاء · ٢٧ يناير ٢٠٢٧',
-    time: '٨:٠٠ مساءً',
+    time: '٧:٠٠ مساءً',
     button: 'موقع القاعة',
   },
   guidelines: {
@@ -205,8 +226,23 @@ const ar: Dict = {
         text: 'فصل جديد يبدأ بحب كبير.',
       },
       {
-        title: 'ليلة لا تُنسى',
-        text: 'لا نطيق الانتظار لنصنع معًا ذكريات لا تُنسى.',
+        title: 'ألوان الحفل',
+        dressCode: [
+          {
+            text: 'فساتين السيدات',
+            swatches: [
+              { color: '#4A5D30', label: 'زيتي' },
+              { color: '#6D1A2B', label: 'نبيتي' },
+            ],
+          },
+          {
+            text: 'بدل الرجال',
+            swatches: [
+              { color: '#1B1B1B', label: 'أسود' },
+              { color: '#7D8287', label: 'رصاصي' },
+            ],
+          },
+        ],
       },
       {
         title: 'استعدّوا',

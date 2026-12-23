@@ -96,13 +96,13 @@ function getCalendarLink(summary: string, locationName: string, lang: Lang) {
   // Android (opens the native Google Calendar app via App Links) & Desktop:
   const isAr = lang === 'ar';
   const desc = isAr
-    ? `حفل زفاف أحمد وآية في ${locationName}.\nتجمع الزفة ٧:٠٠ مساءً أمام الموقف الشرقي · فتح الأبواب ٨:٠٠ مساءً.\nالموقع على الخريطة: ${LINKS.maps}`
-    : `Ahmed & Aya's wedding celebration at ${locationName}.\nZaffa gathering at 7:00 PM in front of Al-Mawqif Al-Sharqi · Doors open at 8:00 PM.\nMap: ${LINKS.maps}`;
+    ? `حفل زفاف أحمد وآية في ${locationName}.\nتجمع الزفة ٦:٠٠ مساءً أمام الموقف الشرقي · فتح الأبواب ٧:٠٠ مساءً.\nالموقع على الخريطة: ${LINKS.maps}`
+    : `Ahmed & Aya's wedding celebration at ${locationName}.\nZaffa gathering at 6:00 PM in front of Al-Mawqif Al-Sharqi · Doors open at 7:00 PM.\nMap: ${LINKS.maps}`;
 
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: summary,
-    dates: '20270127T180000Z/20270127T220000Z',
+    dates: '20270127T170000Z/20270127T210000Z',
     details: desc,
     location: `${locationName} (${LINKS.maps})`,
     ctz: 'Africa/Cairo',
@@ -247,7 +247,7 @@ export function Venue() {
 
 /* ───────────────────────── Moments Together ───────────────────────── */
 
-const MOMENT_ICONS = ['rings', 'sparkles', 'music'] as const;
+const MOMENT_ICONS = ['rings', 'dresscode', 'music'] as const;
 
 export function Guidelines() {
   const { t } = useLang();
@@ -265,7 +265,29 @@ export function Guidelines() {
                 <GuidelineGlyph name={MOMENT_ICONS[i] ?? 'sparkles'} className="guideline-icon" />
               </span>
               <h3 className="guideline-title">{item.title}</h3>
-              <p className="guideline-text">{item.text}</p>
+              {item.text && <p className="guideline-text">{item.text}</p>}
+              {item.dressCode && (
+                <div className="dresscode-groups">
+                  {item.dressCode.map((group, gi) => (
+                    <div key={gi} className="dresscode-group">
+                      {gi > 0 && <div className="dresscode-divider" aria-hidden="true" />}
+                      <p className="guideline-text dresscode-text">{group.text}</p>
+                      <div className="dresscode-swatches" role="list">
+                        {group.swatches.map((swatch) => (
+                          <span key={swatch.color} role="listitem" className="dresscode-chip">
+                            <span
+                              className="dresscode-dot"
+                              style={{ backgroundColor: swatch.color }}
+                              aria-hidden="true"
+                            />
+                            <span className="dresscode-label">{swatch.label}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </article>
           </Reveal>
         ))}

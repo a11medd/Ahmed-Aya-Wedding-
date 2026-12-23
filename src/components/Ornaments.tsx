@@ -213,7 +213,7 @@ export function FleuronRow({ center = 'heart', className = '' }: SvgProps & { ce
 
 /* ───────────── Guideline icons ───────────── */
 
-export function GuidelineGlyph({ name, className = '' }: SvgProps & { name: 'rings' | 'sparkles' | 'music' }) {
+export function GuidelineGlyph({ name, className = '' }: SvgProps & { name: 'rings' | 'sparkles' | 'dresscode' | 'music' }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.25, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true" {...common}>
@@ -229,6 +229,12 @@ export function GuidelineGlyph({ name, className = '' }: SvgProps & { name: 'rin
           <path d="M12 3.2C12.5 7.4 14.6 9.5 18.8 10 14.6 10.5 12.5 12.6 12 16.8 11.5 12.6 9.4 10.5 5.2 10 9.4 9.5 11.5 7.4 12 3.2Z" />
           <path d="M18.2 15.2C18.4 17 19.3 17.9 21.1 18.1 19.3 18.3 18.4 19.2 18.2 21 18 19.2 17.1 18.3 15.3 18.1 17.1 17.9 18 17 18.2 15.2Z" />
           <path d="M5.6 15.8C5.8 17 6.4 17.6 7.6 17.8 6.4 18 5.8 18.6 5.6 19.8 5.4 18.6 4.8 18 3.6 17.8 4.8 17.6 5.4 17 5.6 15.8Z" />
+        </>
+      )}
+      {name === 'dresscode' && (
+        <>
+          <path d="M9.8 7.5C9.8 5.9 10.8 5 12 5c1.3 0 2.3.9 2.3 2.2 0 1.2-.9 1.8-2.3 2.7v1.5" />
+          <path d="M12 11.4 3.5 17c-.8.5-.4 1.8.6 1.8h15.8c1 0 1.4-1.3.6-1.8L12 11.4Z" />
         </>
       )}
       {name === 'music' && (
