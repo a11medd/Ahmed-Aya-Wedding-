@@ -96,8 +96,8 @@ function getCalendarLink(summary: string, locationName: string, lang: Lang) {
   // Android (opens the native Google Calendar app via App Links) & Desktop:
   const isAr = lang === 'ar';
   const desc = isAr
-    ? `حفل زفاف أحمد وآية في ${locationName}.\nتجمع الزفة ٦:٠٠ مساءً أمام الموقف الشرقي · فتح الأبواب ٧:٠٠ مساءً.\nالموقع على الخريطة: ${LINKS.maps}`
-    : `Ahmed & Aya's wedding celebration at ${locationName}.\nZaffa gathering at 6:00 PM in front of Al-Mawqif Al-Sharqi · Doors open at 7:00 PM.\nMap: ${LINKS.maps}`;
+    ? `حفل زفاف أحمد وآية في ${locationName}.\nتجمع الزفة ٦:٠٠ مساءً أمام محطة سيركل K بجوار بوابة دمياط الجديدة · فتح الأبواب ٧:٠٠ مساءً.\nالموقع على الخريطة: ${LINKS.maps}`
+    : `Ahmed & Aya's wedding celebration at ${locationName}.\nZaffa gathering at 6:00 PM at Circle K station next to New Damietta Gate · Doors open at 7:00 PM.\nMap: ${LINKS.maps}`;
 
   const params = new URLSearchParams({
     action: 'TEMPLATE',

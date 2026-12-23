@@ -81,7 +81,7 @@ const en: Dict = {
         time: '6:00',
         meridiem: 'PM',
         title: 'Zaffa Gathering',
-        note: 'In front of Al-Mawqif Al-Sharqi before heading to the hall',
+        note: 'At Circle K station next to New Damietta Gate before heading to the hall',
       },
       {
         time: '7:00',
@@ -196,7 +196,7 @@ const ar: Dict = {
         time: '٦:٠٠',
         meridiem: 'مساءً',
         title: 'تجمع الزفة',
-        note: 'أمام الموقف الشرقي قبل التوجه إلى القاعة',
+        note: 'أمام محطة سيركل K بجوار بوابة دمياط الجديدة قبل التوجه إلى القاعة',
       },
       {
         time: '٧:٠٠',
