@@ -3,7 +3,7 @@ import { EVENT, LINKS, MUSIC, whatsappUrl } from '../config';
 import { useCountdown } from '../hooks/useCountdown';
 import type { MusicStatus } from '../hooks/useMusic';
 import { useLang, type Lang } from '../i18n';
-import { ClockIcon, DiamondMark, FleuronRow, GuidelineGlyph, NoteIcon, PinIcon, WhatsAppIcon } from './Ornaments';
+import { ClockIcon, DiamondMark, FleuronRow, GuidelineGlyph, NoteIcon, PinIcon } from './Ornaments';
 import { Reveal } from './Reveal';
 import { RsvpSeal } from './WaxSeal';
 import { TornDivider } from './TornDivider';
@@ -326,9 +326,7 @@ export function Gratitude() {
 
 /* ───────────────────────── Footer — unified luxury dark green footer ───────────────────────── */
 
-const DESIGNER_WHATSAPP_NUMBER = '201099561048';
-const DESIGNER_WHATSAPP_MESSAGE = 'مرحبًا أحمد، أود الاستفسار عن إمكانية تصميم دعوة إلكترونية خاصة بالزفاف.';
-const DESIGNER_WHATSAPP_URL = `https://api.whatsapp.com/send?phone=${DESIGNER_WHATSAPP_NUMBER}&text=${encodeURIComponent(DESIGNER_WHATSAPP_MESSAGE)}`;
+const DESIGNER_WEBSITE_URL = 'https://nasj-seven.vercel.app/';
 
 export function Footer() {
   const { t } = useLang();
@@ -403,15 +401,19 @@ export function Footer() {
               <span className="text-white/90" aria-hidden="true">&#x2665;&#xFE0E;</span>
             </p>
 
-            {/* Designer Contact CTA (WhatsApp only) */}
+            {/* Designer Website CTA */}
             <div className="footer-inquiry">
               <a
-                href={DESIGNER_WHATSAPP_URL}
+                href={DESIGNER_WEBSITE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-whatsapp-btn"
               >
-                <WhatsAppIcon className="footer-whatsapp-btn__icon" />
+                <svg className="footer-whatsapp-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M14 5h5v5" />
+                  <path d="M10 14 19 5" />
+                  <path d="M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
+                </svg>
                 <span>{t.footer.inquiryCta}</span>
               </a>
             </div>
